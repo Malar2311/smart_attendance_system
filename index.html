@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance Management System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: #cc96bc;
+      color: #2c3e50;
+      line-height: 1.6;
+    }
+
+    /* Header */
+    .header {
+      background: white;
+      border-bottom: 1px solid #e1e8ed;
+      padding: 0 30px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a73e8;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+    }
+
+    .nav-info {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      color: #5f6368;
+      font-size: 14px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 30px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 600;
+      color: #202124;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      color: #5f6368;
+      font-size: 14px;
+      margin-bottom: 30px;
+    }
+
+    /* Grid Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
+    /* Card */
+    .card {
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #dadce0;
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+
+    .card:hover {
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+    }
+
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e8eaed;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-icon {
+      width: 36px;
+      height: 36px;
+      background: #e8f0fe;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #202124;
+    }
+
+    .card-body {
+      padding: 24px;
+    }
+
+    /* File Upload */
+    .upload-area {
+      border: 2px dashed #dadce0;
+      border-radius: 8px;
+      padding: 32px;
+      text-align: center;
+      background: #f8f9fa;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 16px;
+    }
+
+    .upload-area:hover {
+      border-color: #1a73e8;
+      background: #e8f0fe;
+    }
+
+    .upload-area.dragover {
+      border-color: #1a73e8;
+      background: #e8f0fe;
+    }
+
+    .upload-icon {
+      font-size: 48px;
+      color: #5f6368;
+      margin-bottom: 12px;
+    }
+
+    .upload-text {
+      font-size: 14px;
+      color: #5f6368;
+      margin-bottom: 8px;
+    }
+
+    .upload-subtext {
+      font-size: 12px;
+      color: #80868b;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .file-list {
+      margin-top: 12px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #f8f9fa;
+      border-radius: 6px;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .file-item-icon {
+      color: #1a73e8;
+    }
+
+    .file-item-name {
+      flex: 1;
+      color: #202124;
+    }
+
+    .file-item-size {
+      color: #5f6368;
+      font-size: 12px;
+    }
+
+    .file-item-remove {
+      color: #d93025;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: #1a73e8;
+      color: white;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: #1557b0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+    }
+
+    .btn-primary:disabled {
+      background: #dadce0;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #1a73e8;
+      border: 1px solid #dadce0;
+      width: 100%;
+    }
+
+    .btn-secondary:hover {
+      background: #f8f9fa;
+    }
+
+    /* Table */
+    .table-container {
+      background: white;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: #f8f9fa;
+    }
+
+    th {
+      padding: 12px 24px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 500;
+      color: #5f6368;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #e8eaed;
+    }
+
+    td {
+      padding: 16px 24px;
+      font-size: 14px;
+      border-bottom: 1px solid #f1f3f4;
+      color: #202124;
+    }
+
+    tbody tr:hover {
+      background: #f8f9fa;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Status Badge */
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-present {
+      background: #e6f4ea;
+      color: #137333;
+    }
+
+    .status-absent {
+      background: #fce8e6;
+      color: #c5221f;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Loading */
+    .spinner {
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #1a73e8;
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Alert */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .alert-success {
+      background: #e6f4ea;
+      color: #137333;
+    }
+
+    .alert-error {
+      background: #fce8e6;
+      color: #c5221f;
+    }
+
+    .alert-info {
+      background: #e8f0fe;
+      color: #1967d2;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #5f6368;
+    }
+
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      opacity: 0.3;
+    }
+
+    .empty-text {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .empty-subtext {
+      font-size: 14px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .container {
+        padding: 20px;
+      }
+
+      .header-content {
+        padding: 0 20px;
+      }
+
+      .nav-info {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <div class="logo">
+        <div class="logo-icon">📊</div>
+        <span>Attendance Management</span>
+      </div>
+      <div class="nav-info">
+        <span id="currentDate"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Manage student records and track attendance</p>
+
+    <div class="grid">
+      <!-- Upload Student Photos Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">👤</div>
+          <h2 class="card-title">Register Students</h2>
+        </div>
+        <div class="card-body">
+          <div class="upload-area" id="studentUploadArea">
+            <div class="upload-icon">📸</div>
+            <div class="upload-text">Click to upload or drag and drop</div>
+            <div class="upload-subtext">JPG, PNG (Multiple files allowed)</div>
+            <input type="file" id="studentPhoto" accept="image/jpeg,image/png" multiple />
+          </div>
+          <div class="file-list" id="studentFileList"></div>
+          <button class="btn btn-primary" onclick="uploadStudentPhotos()" id="uploadBtn" disabled>
+            <span>Upload Photos</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mark Attendance Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">✓</div>
+          <h2 class="card-title">Mark Attendance</h2>
+        </div>
+        <div class="card-body">
+          <div class="upload-area" id="classUploadArea">
+            <div class="upload-icon">📷</div>
+            <div class="upload-text">Click to upload or drag and drop</div>
+            <div class="upload-subtext">Classroom photo (Multiple files allowed)</div>
+            <input type="file" id="classPhoto" accept="image/*" multiple />
+          </div>
+          <div class="file-list" id="classFileList"></div>
+          <button class="btn btn-primary" onclick="markAttendance()" id="attendanceBtn" disabled>
+            <span>Process Attendance</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendance Results -->
+    <div class="card" id="attendanceResultCard" style="display:none;">
+      <div class="card-header">
+        <div class="card-icon">📋</div>
+        <h2 class="card-title">Today's Attendance</h2>
+      </div>
+      <div class="card-body">
+        <div class="table-container">
+          <table id="attendanceTable">
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- View Records Card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">📊</div>
+        <h2 class="card-title">Attendance Records</h2>
+      </div>
+      <div class="card-body">
+        <button class="btn btn-secondary" onclick="getAttendance()">
+          <span>Load Records</span>
+        </button>
+        <div id="attendanceRecords"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Display current date
+    document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+
+    const API_BASE = "https://vbge31mk81.execute-api.ap-south-1.amazonaws.com/prod";
+    let studentFiles = [];
+    let classFiles = [];
+
+    // File handling functions
+    function setupFileUpload(uploadAreaId, inputId, fileListId, filesArray, buttonId) {
+      const uploadArea = document.getElementById(uploadAreaId);
+      const input = document.getElementById(inputId);
+      const fileList = document.getElementById(fileListId);
+      const button = document.getElementById(buttonId);
+
+      uploadArea.addEventListener('click', () => input.click());
+
+      uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+      });
+
+      uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+      });
+
+      uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        const files = Array.from(e.dataTransfer.files);
+        handleFiles(files, filesArray, fileList, button);
+      });
+
+      input.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files);
+        handleFiles(files, filesArray, fileList, button);
+      });
+    }
+
+    function handleFiles(files, filesArray, fileListElement, button) {
+      filesArray.length = 0;
+      filesArray.push(...files);
+      displayFiles(filesArray, fileListElement);
+      button.disabled = filesArray.length === 0;
+    }
+
+    function displayFiles(files, fileListElement) {
+      fileListElement.innerHTML = '';
+      files.forEach((file, index) => {
+        const fileItem = document.createElement('div');
+        fileItem.className = 'file-item';
+        fileItem.innerHTML = `
+          <span class="file-item-icon">📄</span>
+          <span class="file-item-name">${file.name}</span>
+          <span class="file-item-size">${(file.size / 1024).toFixed(1)} KB</span>
+        `;
+        fileListElement.appendChild(fileItem);
+      });
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = err => reject(err);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showAlert(message, type = 'info') {
+      const alert = document.createElement('div');
+      alert.className = `alert alert-${type}`;
+      alert.textContent = message;
+      document.querySelector('.container').insertBefore(alert, document.querySelector('.grid'));
+      setTimeout(() => alert.remove(), 5000);
+    }
+
+    async function uploadStudentPhotos() {
+      if (!studentFiles.length) return showAlert('Please select at least one file!', 'error');
+
+      const btn = document.getElementById('uploadBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div><span>Uploading...</span>';
+
+      const filesData = await Promise.all(studentFiles.map(async file => ({
+        filename: file.name,
+        body: await fileToBase64(file)
+      })));
+
+      try {
+        const response = await fetch(`${API_BASE}/upload`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ files: filesData })
+        });
+
+        if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+        const text = await response.text();
+        showAlert(text, 'success');
+        studentFiles = [];
+        document.getElementById('studentFileList').innerHTML = '';
+        document.getElementById('studentPhoto').value = '';
+
+      } catch (err) {
+        console.error(err);
+        showAlert('Error uploading student photos', 'error');
+      } finally {
+        btn.disabled = true;
+        btn.innerHTML = '<span>Upload Photos</span>';
+      }
+    }
+
+    async function markAttendance() {
+      if (!classFiles.length) return showAlert('Please select at least one classroom photo.', 'error');
+
+      const btn = document.getElementById('attendanceBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div><span>Processing...</span>';
+
+      const filesData = await Promise.all(classFiles.map(async file => ({
+        filename: file.name,
+        body: await fileToBase64(file)
+      })));
+
+      try {
+        const response = await fetch(`${API_BASE}/attendance`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ files: filesData })
+        });
+
+        if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+        const responseData = await response.json();
+        const body = typeof responseData.body === "string" ? JSON.parse(responseData.body) : responseData.body;
+
+        const tbody = document.getElementById("attendanceBody");
+        tbody.innerHTML = "";
+
+        body.present.forEach(student => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${student}</td>
+            <td><span class="status status-present"><span class="status-dot"></span>Present</span></td>
+          `;
+          tbody.appendChild(row);
+        });
+
+        body.absent.forEach(student => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${student}</td>
+            <td><span class="status status-absent"><span class="status-dot"></span>Absent</span></td>
+          `;
+          tbody.appendChild(row);
+        });
+
+        document.getElementById('attendanceResultCard').style.display = 'block';
+        classFiles = [];
+        document.getElementById('classFileList').innerHTML = '';
+        document.getElementById('classPhoto').value = '';
+        showAlert('Attendance marked successfully', 'success');
+
+      } catch (err) {
+        console.error(err);
+        showAlert('Error marking attendance', 'error');
+      } finally {
+        btn.disabled = true;
+        btn.innerHTML = '<span>Process Attendance</span>';
+      }
+    }
+
+    async function getAttendance() {
+      const container = document.getElementById("attendanceRecords");
+      container.innerHTML = '<div style="text-align:center;padding:20px;"><div class="spinner" style="margin:0 auto;"></div></div>';
+
+      try {
+        const response = await fetch(`${API_BASE}/getattendance`);
+        if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+        const data = await response.json();
+
+        if (!Array.isArray(data) || data.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">📋</div>
+              <div class="empty-text">No attendance records found</div>
+              <div class="empty-subtext">Records will appear here once attendance is marked</div>
+            </div>
+          `;
+          return;
+        }
+
+        const tableHTML = `
+          <div class="table-container" style="margin-top:20px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.map(record => `
+                  <tr>
+                    <td>${record.StudentId}</td>
+                    <td>${record.Date}</td>
+                    <td><span class="status ${record.Status === 'Present' ? 'status-present' : 'status-absent'}">
+                      <span class="status-dot"></span>${record.Status}
+                    </span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        container.innerHTML = tableHTML;
+
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = `
+          <div class="alert alert-error" style="margin-top:20px;">
+            Error fetching attendance records
+          </div>
+        `;
+      }
+    }
+
+    // Initialize file upload handlers
+    setupFileUpload('studentUploadArea', 'studentPhoto', 'studentFileList', studentFiles, 'uploadBtn');
+    setupFileUpload('classUploadArea', 'classPhoto', 'classFileList', classFiles, 'attendanceBtn');
+  </script>
+</body>
+</html>
